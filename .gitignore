@@ -1,0 +1,32 @@
+# Build outputs
+kernel-build/build/
+kernel-build/output/
+*.deb
+*.o
+*.ko
+*.mod.c
+.tmp_versions/
+
+# Target rootfs (large, built locally)
+target-rootfs/
+
+# Cache
+.cache/
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# NXP Linux BSP (large, clone separately)
+# Users should clone from: https://github.com/nxp-auto-linux/linux
+linux/

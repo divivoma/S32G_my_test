@@ -1,0 +1,44 @@
+[Unit]
+Description=S32G3 PFE Network Interface Configuration
+Documentation=https://github.com/nxp-auto-linux
+After=network-pre.target systemd-modules-load.service
+Before=network.target NetworkManager.service
+Wants=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+
+# Load network drivers
+ExecStartPre=-/sbin/modprobe stmmac
+ExecStartPre=-/sbin/modprobe dwmac-s32cc
+ExecStartPre=-/sbin/modprobe pfeng
+ExecStartPre=-/sbin/modprobe aquantia
+ExecStartPre=-/sbin/modprobe micrel
+
+# Wait for interfaces
+ExecStartPre=/bin/sleep 3
+
+# Configure PFE interfaces
+ExecStart=-/sbin/ip link set pfe0 up
+ExecStart=-/sbin/ip link set pfe1 up
+ExecStart=-/sbin/ip link set pfe2 up
+
+# Set MTU for jumbo frames support
+ExecStart=-/sbin/ip link set pfe0 mtu 9000
+ExecStart=-/sbin/ip link set pfe1 mtu 9000
+ExecStart=-/sbin/ip link set pfe2 mtu 9000
+
+# Apply network optimizations
+ExecStart=-/sbin/sysctl -w net.core.rmem_max=16777216
+ExecStart=-/sbin/sysctl -w net.core.wmem_max=16777216
+ExecStart=-/sbin/sysctl -w net.core.rmem_default=1048576
+ExecStart=-/sbin/sysctl -w net.core.wmem_default=1048576
+
+# Stop commands
+ExecStop=-/sbin/ip link set pfe0 down
+ExecStop=-/sbin/ip link set pfe1 down
+ExecStop=-/sbin/ip link set pfe2 down
+
+[Install]
+WantedBy=multi-user.target

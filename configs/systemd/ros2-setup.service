@@ -1,0 +1,22 @@
+[Unit]
+Description=ROS2 Iron Environment Setup
+Documentation=https://docs.ros.org/en/iron/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+
+# Ensure ROS2 log directory exists with proper permissions
+ExecStart=/bin/mkdir -p /var/log/ros2
+ExecStart=/bin/chmod 755 /var/log/ros2
+
+# Verify ROS2 installation
+ExecStart=/bin/bash -c 'source /opt/ros/iron/setup.bash && ros2 --version'
+
+# Set up CycloneDDS configuration
+ExecStart=/bin/bash -c 'if [ ! -f /etc/cyclonedds/cyclonedds.xml ]; then mkdir -p /etc/cyclonedds; fi'
+
+[Install]
+WantedBy=multi-user.target
